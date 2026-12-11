@@ -5,24 +5,31 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from django.utils import timezone
 from .utils import generate_guest_qr, send_guest_qr_email
+from users.permissions import IsOrganizer
 # Create your views here.
 
 class GuestViewSet(viewsets.ModelViewSet):
     queryset = Guest.objects.all()
     serializer_class = GuestSerializer
     permission_classes = [permissions.AllowAny]
-    
+
+    def get_permissions(self):
+        # Public RSVP and guest listing stay open per-event.
+        if self.action == "check_in":
+            return [IsOrganizer()]
+        return super().get_permissions()
+
     def perform_create(self, serializer):
         guest = serializer.save()
         qr_file = generate_guest_qr(guest)
         send_guest_qr_email(guest, qr_file)
-        
+
     @action(detail=False, methods=["get"], url_path="by-event/(?P<event_id>[^/.]+)")
     def by_event(self, request, event_id=None):
         guests = Guest.objects.filter(event_id=event_id)
         serializer = self.get_serializer(guests, many=True)
         return Response(serializer.data)
-    
+
     @action(detail=False, methods=["post"], url_path="check-in")
     def check_in(self, request):
         guest_id = request.data.get("guest_id")

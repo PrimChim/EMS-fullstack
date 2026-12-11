@@ -8,7 +8,7 @@ class EventSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = Event
-        fields = ['url', 'id', 'name', 'location', 'host_username', 'date', 'time', 'start_time', 'description', 'cover_image']
+        fields = ['url', 'id', 'name', 'location', 'host_username', 'date', 'time', 'start_time', 'description', 'cover_image', 'is_paid', 'ticket_price', 'capacity']
         
     def get_date(self, obj):
         # Returns date part as YYYY-MM-DD
