@@ -10,15 +10,8 @@ services:
     volumes:
       - static_volume:/app/staticfiles
       - media_volume:/app/media
-    expose:
-      - 8000
-
-  frontend:
-    build: ./frontend
-    container_name: ems-frontend
-    env_file: .env
-    expose:
-      - 3000
+    ports:
+      - 127.0.0.1:8000:8000
 
   db:
     image: postgres:15
@@ -28,7 +21,7 @@ services:
     environment:
       POSTGRES_DB: ems
       POSTGRES_USER: emsuser
-      POSTGRES_PASSWORD: $$$Lamjung$$$@@@
+      POSTGRES_PASSWORD: Lamjung@0987
 
   nginx:
     image: nginx:alpine
@@ -41,7 +34,6 @@ services:
       - media_volume:/media
     depends_on:
       - backend
-      - frontend
 
 volumes:
   postgres_data:
